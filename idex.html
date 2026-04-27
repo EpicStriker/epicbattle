@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>EpicBattle News</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:black;
+color:white;
+}
+
+body::before{
+content:"";
+position:fixed;
+width:100%;
+height:100%;
+background:url('hatter.png') center/cover no-repeat;
+z-index:-2;
+}
+
+body::after{
+content:"";
+position:fixed;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.7);
+z-index:-1;
+}
+
+nav{
+padding:15px;
+background:rgba(0,0,0,0.5);
+text-align:center;
+}
+
+nav a{
+color:white;
+margin:10px;
+text-decoration:none;
+}
+
+/* POSTS */
+.post{
+background:rgba(0,0,0,0.6);
+padding:20px;
+margin:20px auto;
+width:60%;
+border-radius:10px;
+backdrop-filter:blur(10px);
+}
+
+/* ADMIN PANEL */
+.admin{
+background:rgba(20,20,20,0.9);
+padding:20px;
+width:300px;
+margin:30px auto;
+border-radius:10px;
+}
+
+input,textarea{
+width:100%;
+margin:5px 0;
+padding:10px;
+}
+
+button{
+padding:10px;
+background:red;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+/* IP BOX */
+.ip-box{
+text-align:center;
+margin:20px auto;
+padding:15px;
+background:rgba(0,0,0,0.5);
+width:fit-content;
+border-radius:12px;
+backdrop-filter:blur(10px);
+}
+
+.btn-copy{
+margin-top:10px;
+padding:10px 20px;
+background:red;
+border:none;
+color:white;
+cursor:pointer;
+border-radius:8px;
+transition:0.3s;
+}
+
+.btn-copy:hover{
+transform:scale(1.05);
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+<a href="#">Home</a>
+<a href="#admin">Admin</a>
+</nav>
+
+<h1 style="text-align:center;">⚔️ EPICBATTLE NEWS ⚔️</h1>
+
+<!-- 🔥 IP RÉSZ -->
+<div class="ip-box">
+<h2>🌐 Szerver IP</h2>
+<p id="ipText">EpicbattlesV1.aternos.me:22465</p>
+
+<button class="btn-copy" onclick="copyIP()">
+📋 IP másolása
+</button>
+
+<p id="copyMsg"></p>
+</div>
+
+<!-- POSTS -->
+<div id="posts"></div>
+
+<!-- ADMIN -->
+<div id="admin" class="admin">
+<h2>🧠 Admin Panel</h2>
+
+<input id="user" placeholder="user">
+<input id="pass" type="password" placeholder="pass">
+
+<button onclick="login()">Login</button>
+
+<hr>
+
+<input id="title" placeholder="title">
+<textarea id="text" placeholder="text"></textarea>
+
+<button onclick="createPost()">Post létrehozás</button>
+
+<p id="msg"></p>
+</div>
+
+<script>
+
+let token = "";
+
+/* 🔥 IP MÁSOLÁS */
+function copyIP(){
+const ip = "EpicbattlesV1.aternos.me:22465";
+navigator.clipboard.writeText(ip);
+
+copyMsg.innerHTML = "✔ IP kimásolva!";
+copyMsg.style.color = "lime";
+
+setTimeout(()=>{
+copyMsg.innerHTML = "";
+},2000);
+}
+
+/* LOGIN */
+async function login(){
+let res = await fetch("/api/login",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+user:user.value,
+pass:pass.value
+})
+});
+
+if(res.ok){
+token="ADMIN";
+msg.innerHTML="✔ Logged in";
+msg.style.color="lime";
+}else{
+msg.innerHTML="✖ error";
+msg.style.color="red";
+}
+}
+
+/* POST CREATE */
+async function createPost(){
+
+if(!token){
+alert("Login first!");
+return;
+}
+
+await fetch("/api/post",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+title:title.value,
+text:text.value
+})
+});
+
+loadPosts();
+}
+
+/* LOAD POSTS */
+async function loadPosts(){
+let res = await fetch("/api/posts");
+let data = await res.json();
+
+posts.innerHTML="";
+
+data.forEach(p=>{
+posts.innerHTML += `
+<div class="post">
+<h2>${p.title}</h2>
+<p>${p.text}</p>
+<small>${new Date(p.time).toLocaleString()}</small>
+</div>
+`;
+});
+}
+
+loadPosts();
+
+</script>
+
+</body>
+</html>
